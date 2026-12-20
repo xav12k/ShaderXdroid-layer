@@ -5,6 +5,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Install tools
@@ -36,8 +38,9 @@ jobs:
         run: |
           meson setup build --cross-file android-arm64.ini --buildtype=release -Dwith_json=false
           ninja -C build
-      - name: Upload layer
-        uses: actions/upload-artifact@v4
-        with:
-          name: libVkLayer_shaderxdroid
-          path: build/src/libVkLayer_shaderxdroid.so
+      - name: Publish layer to a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "build-${{ github.run_number }}" build/src/libVkLayer_shaderxdroid.so --title "Layer build ${{ github.run_number }}" --notes "Automatic build of the ShaderXdroid layer (arm64)."
