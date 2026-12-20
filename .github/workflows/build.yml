@@ -32,7 +32,7 @@ jobs:
           [built-in options]
           c_args = ['-I/tmp/vkh/include', '-I/tmp/spvh/include']
           cpp_args = ['-I/tmp/vkh/include', '-I/tmp/spvh/include']
-          cpp_link_args = ['-static-libstdc++']
+          cpp_link_args = ['-static-libstdc++', '-Wl,--exclude-libs,ALL']
           EOF
       - name: Build
         run: |
