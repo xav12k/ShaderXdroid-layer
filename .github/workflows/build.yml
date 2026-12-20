@@ -1,0 +1,43 @@
+name: Build Android layer
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y meson ninja-build glslang-tools
+      - name: Get Vulkan and SPIR-V headers
+        run: |
+          git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers.git /tmp/vkh
+          git clone --depth 1 https://github.com/KhronosGroup/SPIRV-Headers.git /tmp/spvh
+      - name: Write Android cross file
+        run: |
+          TC="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          cat > android-arm64.ini <<EOF
+          [binaries]
+          c = '$TC/aarch64-linux-android29-clang'
+          cpp = '$TC/aarch64-linux-android29-clang++'
+          ar = '$TC/llvm-ar'
+          strip = '$TC/llvm-strip'
+          [host_machine]
+          system = 'android'
+          cpu_family = 'aarch64'
+          cpu = 'aarch64'
+          endian = 'little'
+          [built-in options]
+          c_args = ['-I/tmp/vkh/include', '-I/tmp/spvh/include']
+          cpp_args = ['-I/tmp/vkh/include', '-I/tmp/spvh/include']
+          cpp_link_args = ['-static-libstdc++']
+          EOF
+      - name: Build
+        run: |
+          meson setup build --cross-file android-arm64.ini --buildtype=release -Dwith_json=false
+          ninja -C build
+      - name: Upload layer
+        uses: actions/upload-artifact@v4
+        with:
+          name: libVkLayer_shaderxdroid
+          path: build/src/libVkLayer_shaderxdroid.so
