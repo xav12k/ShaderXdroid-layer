@@ -1,0 +1,3 @@
+ShaderXdroid layer is a modified version of vkBasalt by Georg Lehmann (DadSchoorse), zlib license, see LICENSE.
+Changes for Android (2026): X11 removed, Android loader entry points added, Android build added. These changes are marked as altered source and are released under the same zlib license.
+ReShade is by crosire. ReShade shaders have their own licenses, check each pack before sharing it.
